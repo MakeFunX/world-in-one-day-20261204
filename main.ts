@@ -17,6 +17,10 @@ const bytes = readFileSync(source);
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const isPng = bytes.length >= 24 && PNG_SIGNATURE.every((v, i) => bytes[i] === v);
 if (!isPng) throw new Error('entry.png is not a PNG');
+// A whole PNG ends with the IEND chunk; a truncated file would be refused by the gate.
+const IEND = [0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82];
+const tail = bytes.subarray(bytes.length - IEND.length);
+if (!IEND.every((v, i) => tail[i] === v)) throw new Error('entry.png is truncated: no IEND chunk');
 const width = bytes.readUInt32BE(16);
 const height = bytes.readUInt32BE(20);
 if (width > 1024 || height > 1024) throw new Error(`entry.png is ${width}x${height}, over the 1024x1024 cap`);
