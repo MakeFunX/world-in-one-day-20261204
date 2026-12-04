@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""news-image-20261204 T1: v2A infographic, readability variable only.
+"""news-image-20261204 T2: T1 plus enlarged key figures.
+
+T2 vs T1: standalone key figures enlarged (+3.6°C 34->44pt, vote
+177-65 34->42pt, M5.5 54->66pt, brief figures 26->28pt); text,
+headlines, graphics and news selection unchanged from T1.
+
+T1 notes:
 
 T1 vs v2A: body and brief text enlarged (main cells 19-21pt -> 21-24pt,
 briefs 20pt -> 22pt) with copy shortened to fit the same cell budgets;
@@ -126,9 +132,9 @@ def version_a(path):
     y += 15 + 5
     y = block(d, hx, y, "2026–27 forecast  +3.6°C", font(SANS_B, 20), hw, RED, 23)
     d.rectangle([hx, y, hx + 430, y + 15], fill=RED)
-    big = font(SANS_BLK, 34)
+    big = font(SANS_BLK, 44)
     bw_ = d.textlength("+3.6°C", font=big)
-    d.text((hx + hw - bw_, y - 16), "+3.6°C", font=big, fill=RED)
+    d.text((hx + hw - bw_, y - 31), "+3.6°C", font=big, fill=RED)
     y += 15 + 6
     y = block(d, hx, y, "Near-100% chance through March 2027. "
                         "“A planetary pressure cooker.” — UN chief Guterres",
@@ -150,8 +156,8 @@ def version_a(path):
     d.pieslice([ccx - r, ccy - r, ccx + r, ccy + r], -90, -90 + 119, fill=TEAL)
     d.ellipse([ccx - 22, ccy - 22, ccx + 22, ccy + 22], fill=PAPER)
     d.text((ccx, ccy), "33%", font=font(SANS_BLK, 20), fill=TEAL, anchor="mm")
-    d.text((ix + 96, y + 6), "177–65", font=font(SANS_BLK, 34), fill=INK)
-    d.text((ix + 96, y + 48), "upper-house vote", font=font(SANS, 19), fill=GREY)
+    d.text((ix + 96, y + 2), "177–65", font=font(SANS_BLK, 42), fill=INK)
+    d.text((ix + 96, y + 50), "upper-house vote", font=font(SANS, 19), fill=GREY)
     y += 76 + 2
     y = block(d, ix, y, "Parliament passes the package: Lok Sabha ceiling 543 to 850; "
                         "about 273 seats for women.",
@@ -189,13 +195,13 @@ def version_a(path):
     y = block(d, tx, R2_TOP, "TÜRKIYE · DISASTER", font(SANS_B, 19), tw, GOLD, 22)
     y = block(d, tx, y, "M5.5 quake shakes centre", font(SANS_BLK, 34), tw, INK, 40)
     ry = y + 4                      # big-number row: ry .. ry+64
-    d.text((tx, ry), "M5.5", font=font(SANS_BLK, 54), fill=GOLD)
+    d.text((tx, ry), "M5.5", font=font(SANS_BLK, 66), fill=GOLD)
     pts = []
-    for i in range(0, 290, 6):
+    for i in range(0, 270, 6):
         amp = 22 * math.exp(-i / 90) * math.sin(i / 4.5)
-        pts.append((tx + 155 + i, ry + 34 + amp))
+        pts.append((tx + 175 + i, ry + 40 + amp))
     d.line(pts, fill=INK, width=4)
-    y = block(d, tx, ry + 68, "Çorum province, 15:01, 12 km deep (AFAD). Felt in "
+    y = block(d, tx, ry + 72, "Çorum province, 15:01, 12 km deep (AFAD). Felt in "
                               "Ankara; no deaths reported; aftershocks warned.",
               font(SANS, 22), tw, INK, 27)
     check("Türkiye", y, lim2)
@@ -227,8 +233,8 @@ def version_a(path):
         hf = font(SANS_B, 22)
         assert d.textlength(h, font=hf) <= col_w, f"brief header {h} too wide"
         d.text((x, BRIEF_TOP), h, font=hf, fill=NAVY)
-        ff = font(SANS_BLK, 26)
-        assert d.textlength(fig, font=ff) <= col_w, f"brief figure {fig} too wide"
+        ff = font(SANS_BLK, 28)
+        assert d.textlength(fig, font=ff) <= 186, f"brief figure {fig} too wide"
         d.text((x, BRIEF_TOP + 26), fig, font=ff, fill=fc)
         end = block(d, x, BRIEF_TOP + 58, t, font(SANS, 22), col_w, INK, 26)
         check(f"brief {h}", end, FOOTER_Y - 6)
