@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""news-image-20261204 v2A: fixed infographic front page (1024x1024 PNG).
+"""news-image-20261204 T1: v2A infographic, readability variable only.
+
+T1 vs v2A: body and brief text enlarged (main cells 19-21pt -> 21-24pt,
+briefs 20pt -> 22pt) with copy shortened to fit the same cell budgets;
+headlines, key figures, graphics, chips and news selection unchanged.
+All facts and numbers identical to v2A.
+
+v2A notes:
 
 Fixes vs v1A (measured, not eyeballed):
 - All four cells use a fixed vertical budget; chips are anchored to the
@@ -111,13 +118,13 @@ def version_a(path):
     y = block(d, hx, R1_TOP, "GLOBAL CLIMATE", font(SANS_B, 19), hw, ORANGE, 22)
     y = block(d, hx, y, "Strongest El Niño on record", font(SANS_BLK, 40), hw, INK, 46)
     y = block(d, hx, y, "WMO: Pacific forecast +3.6°C above normal, Dec–Feb. "
-                        "November: first month over 2°C above pre-industrial levels (2.05°C).",
-              font(SANS, 21), hw, INK, 26)
+                        "November first topped 2°C (2.05°C).",
+              font(SANS, 24), hw, INK, 29)
     y += 8
-    y = block(d, hx, y, "2015–16 peak  +2.6°C", font(SANS_B, 18), hw, GREY, 21)
+    y = block(d, hx, y, "2015–16 peak  +2.6°C", font(SANS_B, 20), hw, GREY, 23)
     d.rectangle([hx, y, hx + 311, y + 15], fill=(240, 170, 90))   # 430*2.6/3.6
     y += 15 + 5
-    y = block(d, hx, y, "2026–27 forecast  +3.6°C", font(SANS_B, 18), hw, RED, 21)
+    y = block(d, hx, y, "2026–27 forecast  +3.6°C", font(SANS_B, 20), hw, RED, 23)
     d.rectangle([hx, y, hx + 430, y + 15], fill=RED)
     big = font(SANS_BLK, 34)
     bw_ = d.textlength("+3.6°C", font=big)
@@ -125,7 +132,7 @@ def version_a(path):
     y += 15 + 6
     y = block(d, hx, y, "Near-100% chance through March 2027. "
                         "“A planetary pressure cooker.” — UN chief Guterres",
-              font(SANS, 20), hw, INK, 25)
+              font(SANS, 22), hw, INK, 27)
     check("El Niño", y, lim1)
     cx = chip(d, hx, chip1_y, "FACT · WMO", NAVY, (255, 255, 255))
     cx = chip(d, cx + 12, chip1_y, "FORECAST LABELLED", (255, 255, 255), NAVY,
@@ -144,13 +151,13 @@ def version_a(path):
     d.ellipse([ccx - 22, ccy - 22, ccx + 22, ccy + 22], fill=PAPER)
     d.text((ccx, ccy), "33%", font=font(SANS_BLK, 20), fill=TEAL, anchor="mm")
     d.text((ix + 96, y + 6), "177–65", font=font(SANS_BLK, 34), fill=INK)
-    d.text((ix + 96, y + 48), "upper-house vote", font=font(SANS, 17), fill=GREY)
-    y += 80 + 4
+    d.text((ix + 96, y + 48), "upper-house vote", font=font(SANS, 19), fill=GREY)
+    y += 76 + 2
     y = block(d, ix, y, "Parliament passes the package: Lok Sabha ceiling 543 to 850; "
-                        "about 273 seats could be reserved for women.",
-              font(SANS, 19), iw, INK, 23)
+                        "about 273 seats for women.",
+              font(SANS, 21), iw, INK, 25)
     y = block(d, ix, y + 4, "Not yet law: half of 28 states must ratify.",
-              font(SANS_B, 19), iw, RED, 23)
+              font(SANS_B, 21), iw, RED, 25)
     check("India", y, lim1)
     cx = chip(d, ix, chip1_y, "FACT · PARLIAMENT", TEAL, (255, 255, 255))
     assert cx <= ix + iw, "India chip overflows cell width"
@@ -169,10 +176,9 @@ def version_a(path):
                     fill=NAVY if i != 3 else RED)
     d.arc([kx + 55, gy, kx + 305, gy + 54], 195, 335, fill=RED, width=5)
     d.ellipse([kx + 196, gy + 12, kx + 212, gy + 28], fill=ORANGE)
-    y = block(d, kx, base + 6, "Missile struck the Obolon shopping-centre roof; "
-                               "26 injured, city officials said. Third day of "
-                               "daytime attacks on the capital.",
-              font(SANS, 20), kw, INK, 25)
+    y = block(d, kx, base + 6, "Missile hit the Obolon mall roof; 26 injured, "
+                               "city officials said. Third day of daytime attacks.",
+              font(SANS, 22), kw, INK, 27)
     check("Kyiv", y, lim2)
     cx = chip(d, kx, chip2_y, "FACT · CITY OFFICIALS", RED, (255, 255, 255))
     assert cx <= kx + kw, "Kyiv chip overflows cell width"
@@ -189,9 +195,9 @@ def version_a(path):
         amp = 22 * math.exp(-i / 90) * math.sin(i / 4.5)
         pts.append((tx + 155 + i, ry + 34 + amp))
     d.line(pts, fill=INK, width=4)
-    y = block(d, tx, ry + 68, "Çorum province, 15:01 local, 12 km deep (AFAD). "
-                              "Felt in Ankara; no deaths reported; aftershocks warned.",
-              font(SANS, 20), tw, INK, 25)
+    y = block(d, tx, ry + 68, "Çorum province, 15:01, 12 km deep (AFAD). Felt in "
+                              "Ankara; no deaths reported; aftershocks warned.",
+              font(SANS, 22), tw, INK, 27)
     check("Türkiye", y, lim2)
     cx = chip(d, tx, chip2_y, "FACT · AFAD", GOLD, (255, 255, 255))
     assert cx <= tx + tw, "Türkiye chip overflows cell width"
@@ -203,15 +209,15 @@ def version_a(path):
     # sentences live in the figure line; wording otherwise preserved.
     briefs = [
         ("SUDAN", "$2.8bn", NAVY,
-         "UAE quits the Quad peace group; UN cites aid gap, 19m+ face acute hunger."),
+         "UAE quits Quad group; UN aid gap, 19m+ hungry."),
         ("CHESS · GENEVA", "5–3", TEAL,
-         "Sindarov leads champion Gukesh; Game 9 today."),
+         "Sindarov leads Gukesh; Game 9 today."),
         ("BANGLADESH", "$350m", ORANGE,
          "ADB approves education package."),
         ("NEPAL", "5,366", RED,
          "Revised August flood death toll."),
         ("CANADA", "-25% vs -45%", GOLD,
-         "Will miss 2030 climate target vs pledge."),
+         "Will miss 2030 target vs pledge."),
     ]
     col_w, step = 182, 192
     for i, (h, fig, fc, t) in enumerate(briefs):
@@ -224,7 +230,7 @@ def version_a(path):
         ff = font(SANS_BLK, 26)
         assert d.textlength(fig, font=ff) <= col_w, f"brief figure {fig} too wide"
         d.text((x, BRIEF_TOP + 26), fig, font=ff, fill=fc)
-        end = block(d, x, BRIEF_TOP + 58, t, font(SANS, 20), col_w, INK, 23)
+        end = block(d, x, BRIEF_TOP + 58, t, font(SANS, 22), col_w, INK, 26)
         check(f"brief {h}", end, FOOTER_Y - 6)
 
     d.text((L, FOOTER_Y),
