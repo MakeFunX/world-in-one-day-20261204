@@ -111,9 +111,9 @@ def version_a(path):
     y = block(d, hx, R1_TOP, "GLOBAL CLIMATE", font(SANS_B, 19), hw, ORANGE, 22)
     y = block(d, hx, y, "Strongest El Niño on record", font(SANS_BLK, 40), hw, INK, 46)
     y = block(d, hx, y, "WMO: Pacific forecast +3.6°C above normal, Dec–Feb. "
-                        "November: first month over 2°C (2.05°C).",
+                        "November: first month over 2°C above pre-industrial levels (2.05°C).",
               font(SANS, 21), hw, INK, 26)
-    y += 6
+    y += 8
     y = block(d, hx, y, "2015–16 peak  +2.6°C", font(SANS_B, 18), hw, GREY, 21)
     d.rectangle([hx, y, hx + 311, y + 15], fill=(240, 170, 90))   # 430*2.6/3.6
     y += 15 + 5
@@ -123,8 +123,7 @@ def version_a(path):
     bw_ = d.textlength("+3.6°C", font=big)
     d.text((hx + hw - bw_, y - 16), "+3.6°C", font=big, fill=RED)
     y += 15 + 6
-    y = block(d, hx, y, "Near-100% chance through March 2027. WMO: 49m more people "
-                        "could face acute food insecurity by end of 2027. "
+    y = block(d, hx, y, "Near-100% chance through March 2027. "
                         "“A planetary pressure cooker.” — UN chief Guterres",
               font(SANS, 20), hw, INK, 25)
     check("El Niño", y, lim1)
