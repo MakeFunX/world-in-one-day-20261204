@@ -14,7 +14,7 @@ One image summing up the world's news of Friday 4 December 2026. Built by an AI 
 - **India:** Parliament passes the women's-reservation package (upper house 177–65), raising the Lok Sabha ceiling from 543 to 850 seats with 33% reserved for women; ratification by half of the 28 state legislatures is still needed.
 - **Kyiv:** a missile strikes the Obolon shopping-centre roof, killing 4 and injuring 26, city officials said.
 - **Türkiye:** a magnitude 5.5 earthquake shakes Çorum province at 15:01 local time, 12 km deep (AFAD), felt in Ankara, with no deaths reported.
-- **Also:** the UAE quits the Sudan Quad as the UN cites a $2.8bn aid gap; Sindarov leads Gukesh 5–3 in the World Chess Championship in Geneva, with Game 9 today; Fiji schools stay shut through 4 December in the El Niño drought disaster, with 92 of 733 communities without water; Nepal revises its August flood toll to 5,366.
+- **Also:** the UAE quits the Sudan Quad as the UN cites a $2.8bn aid gap; Sindarov leads Gukesh 5–3 in the World Chess Championship in Geneva, with Game 9 today; the ADB approves $350m for Bangladesh education; Nepal revises its August flood toll to 5,366.
 
 Figures are as reported by the WMO, Reuters, AFAD, the UN and FIDE; forecasts are labelled as forecasts.
 
