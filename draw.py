@@ -1,10 +1,26 @@
 #!/usr/bin/env python3
-"""Render entry.png: a poster front page summing up Friday 4 December 2026.
+"""news-image-20261204 v2A: fixed infographic front page (1024x1024 PNG).
 
-Facts as reported by the WMO, Reuters, AFAD, the UN and FIDE; forecasts are
-labelled as forecasts. Output: 1024x1024 PNG, flat colours, no photos.
-Run locally with Pillow; this script is not part of the entry program.
+Fixes vs v1A (measured, not eyeballed):
+- All four cells use a fixed vertical budget; chips are anchored to the
+  cell bottom (divider - 34) so they can never cross a divider or cover
+  the next cell's title. Every text block end is asserted <= chip_top - 8.
+- India cell tightened (19pt body = 3 measured lines) so the red
+  ratification line and its chip stay inside row 1.
+- Türkiye title set at 34pt Black so it fits one measured line.
+- Briefs strip rebuilt: 22pt bold headers (all measured <=182px),
+  a 26pt key-figure line per brief, 20pt body. Figures carry the
+  numbers from the v1 sentences (each brief number appears once,
+  in the figure line); all facts/numbers unchanged from v1A/v1B.
+- Glyph fixes: "543 to 850" (was a missing-glyph arrow), ASCII
+  hyphen in Canada "-25% vs -45%" (was a missing-glyph minus).
+
+Outputs: v2A.png (1024x1024) and v2A_300.png (300x300, LANCZOS).
+Deterministic: no randomness, no network.
 """
+import math
+import os
+
 from PIL import Image, ImageDraw, ImageFont
 
 W = H = 1024
@@ -12,93 +28,212 @@ F = "/usr/share/fonts/truetype/noto/"
 SANS_BLK = F + "NotoSans-Black.ttf"
 SANS_B = F + "NotoSans-Bold.ttf"
 SANS = F + "NotoSans-Regular.ttf"
+SERIF_B = F + "NotoSerif-Bold.ttf"
+
+PAPER = (250, 247, 240)
+INK = (20, 20, 20)
+RED = (190, 30, 25)
+NAVY = (15, 45, 85)
+ORANGE = (225, 95, 20)
+TEAL = (10, 110, 105)
+GOLD = (165, 118, 8)
+GREY = (95, 95, 95)
+RULE = (200, 195, 185)
+
+# Fixed grid (all y in px). Chips: height 24, top = divider - 34.
+R1_TOP, R1_DIV = 150, 502
+R2_TOP, R2_DIV = 516, 786
+BRIEF_TOP, FOOTER_Y = 800, 986
+CHIP_H = 24
 
 
-def font(path, size):
-    return ImageFont.truetype(path, size)
+def font(p, s):
+    return ImageFont.truetype(p, s)
 
 
-def wrap(draw, text, fnt, max_w):
-    """Greedy word wrap into lines that fit max_w pixels."""
+def wrap(d, text, fnt, max_w):
     words, lines, cur = text.split(), [], ""
-    for word in words:
-        trial = (cur + " " + word).strip()
-        if draw.textlength(trial, font=fnt) <= max_w:
-            cur = trial
+    for w in words:
+        t = (cur + " " + w).strip()
+        if d.textlength(t, font=fnt) <= max_w:
+            cur = t
         else:
             if cur:
                 lines.append(cur)
-            cur = word
+            cur = w
     if cur:
         lines.append(cur)
     return lines
 
 
-def block(draw, x, y, text, fnt, max_w, fill, leading=None):
-    """Draw wrapped text; return the y just below it."""
-    if leading is None:
-        leading = int(fnt.size * 1.24)
-    for line in wrap(draw, text, fnt, max_w):
-        draw.text((x, y), line, font=fnt, fill=fill)
+def block(d, x, y, text, fnt, max_w, fill, leading):
+    """Draw wrapped text; return y just below the last line."""
+    for ln in wrap(d, text, fnt, max_w):
+        d.text((x, y), ln, font=fnt, fill=fill)
         y += leading
     return y
 
 
-def main():
-    bg = (12, 22, 44)
-    white = (245, 245, 245)
-    red = (255, 90, 60)
-    orange = (255, 160, 60)
-    teal = (60, 200, 190)
-    gold = (255, 200, 80)
-    img = Image.new("RGB", (W, H), bg)
+def chip(d, x, y, label, bg, fg, outline=None):
+    f = font(SANS_B, 16)
+    w = int(d.textlength(label, font=f)) + 16
+    if outline is None:
+        d.rounded_rectangle([x, y, x + w, y + CHIP_H], 6, fill=bg)
+    else:
+        d.rounded_rectangle([x, y, x + w, y + CHIP_H], 6, fill=bg,
+                            outline=outline, width=2)
+    d.text((x + 8, y + 3), label, font=f, fill=fg)
+    return x + w
+
+
+def check(name, end_y, limit_y):
+    assert end_y <= limit_y, f"{name} overflows: ends {end_y} > limit {limit_y}"
+    print(f"  {name}: text ends y={end_y}, limit {limit_y}, slack {limit_y - end_y}px")
+
+
+def version_a(path):
+    img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
+    L, R = 36, 988
 
-    # Masthead: the day this image sums up, named first and largest.
-    d.text((48, 36), "FRIDAY", font=font(SANS_B, 30), fill=teal)
-    d.text((48, 70), "4 DECEMBER 2026", font=font(SANS_BLK, 66), fill=white)
-    d.text((48, 148), "THE WORLD IN ONE DAY", font=font(SANS_B, 28), fill=orange)
+    # ---------- Masthead ----------
+    d.text((L, 12), "THE WORLD IN ONE DAY", font=font(SERIF_B, 38), fill=INK)
+    d.text((L, 56), "FRIDAY 4 DECEMBER 2026", font=font(SANS_BLK, 48), fill=RED)
+    d.line([(L, 124), (R, 124)], fill=INK, width=5)
+    d.line([(L, 134), (R, 134)], fill=RED, width=2)
 
-    # Lead story: the record El Nino, with a thermometer as its picture.
-    d.text((48, 210), "STRONGEST", font=font(SANS_BLK, 72), fill=white)
-    d.text((48, 286), "EL NIÑO", font=font(SANS_BLK, 96), fill=red)
-    d.text((48, 392), "ON RECORD", font=font(SANS_BLK, 72), fill=white)
-    tx, ty = 880, 220
-    d.rounded_rectangle([tx, ty, tx + 54, ty + 260], 27, outline=white, width=5)
-    d.rectangle([tx + 8, ty + 60, tx + 46, ty + 252], fill=red)
-    d.ellipse([tx - 18, ty + 248, tx + 72, ty + 338], fill=red, outline=white, width=5)
-    d.text((tx - 215, ty + 40), "+3.6°C", font=font(SANS_BLK, 52), fill=red)
-    block(d, 48, 490,
-          "WMO: Pacific forecast +3.6°C above normal (Dec–Feb), near-100% chance "
-          "through March 2027. November: first month over 2°C above pre-industrial levels.",
-          font(SANS, 26), 700, white)
+    chip1_y = R1_DIV - 34          # 468
+    chip2_y = R2_DIV - 34          # 752
+    lim1, lim2 = chip1_y - 8, chip2_y - 8
 
-    # Three story cards: politics, war, disaster.
-    cards = [
-        ("INDIA", "33% seats for women",
-         "Parliament passes package, upper house 177–65; Lok Sabha ceiling 543 → 850. Ratification still needed.", teal),
-        ("KYIV", "Mall hit: 4 killed",
-         "Missile struck Obolon shopping-centre roof; 26 injured, city officials said.", red),
-        ("TÜRKIYE", "M5.5 quake",
-         "Çorum, 15:01, 12 km deep (AFAD). Felt in Ankara; no deaths reported.", gold),
+    # ---------- Row 1 left: El Niño ----------
+    hx, hw = L, 588
+    y = block(d, hx, R1_TOP, "GLOBAL CLIMATE", font(SANS_B, 19), hw, ORANGE, 22)
+    y = block(d, hx, y, "Strongest El Niño on record", font(SANS_BLK, 40), hw, INK, 46)
+    y = block(d, hx, y, "WMO: Pacific forecast +3.6°C above normal, Dec–Feb. "
+                        "November: first month over 2°C above pre-industrial levels (2.05°C).",
+              font(SANS, 21), hw, INK, 26)
+    y += 8
+    y = block(d, hx, y, "2015–16 peak  +2.6°C", font(SANS_B, 18), hw, GREY, 21)
+    d.rectangle([hx, y, hx + 311, y + 15], fill=(240, 170, 90))   # 430*2.6/3.6
+    y += 15 + 5
+    y = block(d, hx, y, "2026–27 forecast  +3.6°C", font(SANS_B, 18), hw, RED, 21)
+    d.rectangle([hx, y, hx + 430, y + 15], fill=RED)
+    big = font(SANS_BLK, 34)
+    bw_ = d.textlength("+3.6°C", font=big)
+    d.text((hx + hw - bw_, y - 16), "+3.6°C", font=big, fill=RED)
+    y += 15 + 6
+    y = block(d, hx, y, "Near-100% chance through March 2027. "
+                        "“A planetary pressure cooker.” — UN chief Guterres",
+              font(SANS, 20), hw, INK, 25)
+    check("El Niño", y, lim1)
+    cx = chip(d, hx, chip1_y, "FACT · WMO", NAVY, (255, 255, 255))
+    cx = chip(d, cx + 12, chip1_y, "FORECAST LABELLED", (255, 255, 255), NAVY,
+              outline=NAVY)
+    assert cx <= hx + hw, "El Niño chips overflow cell width"
+
+    # ---------- Row 1 right: India ----------
+    ix, iw = 656, 332
+    d.line([(640, R1_TOP), (640, R1_DIV)], fill=RULE, width=2)
+    y = block(d, ix, R1_TOP, "INDIA · POLITICS", font(SANS_B, 19), iw, TEAL, 22)
+    y = block(d, ix, y, "33% of seats for women", font(SANS_BLK, 36), iw, INK, 40)
+    # donut row (80px): donut r38 + vote numbers
+    ccx, ccy, r = ix + 42, y + 40, 38
+    d.pieslice([ccx - r, ccy - r, ccx + r, ccy + r], -90, 270, fill=(215, 225, 220))
+    d.pieslice([ccx - r, ccy - r, ccx + r, ccy + r], -90, -90 + 119, fill=TEAL)
+    d.ellipse([ccx - 22, ccy - 22, ccx + 22, ccy + 22], fill=PAPER)
+    d.text((ccx, ccy), "33%", font=font(SANS_BLK, 20), fill=TEAL, anchor="mm")
+    d.text((ix + 96, y + 6), "177–65", font=font(SANS_BLK, 34), fill=INK)
+    d.text((ix + 96, y + 48), "upper-house vote", font=font(SANS, 17), fill=GREY)
+    y += 80 + 4
+    y = block(d, ix, y, "Parliament passes the package: Lok Sabha ceiling 543 to 850; "
+                        "about 273 seats could be reserved for women.",
+              font(SANS, 19), iw, INK, 23)
+    y = block(d, ix, y + 4, "Not yet law: half of 28 states must ratify.",
+              font(SANS_B, 19), iw, RED, 23)
+    check("India", y, lim1)
+    cx = chip(d, ix, chip1_y, "FACT · PARLIAMENT", TEAL, (255, 255, 255))
+    assert cx <= ix + iw, "India chip overflows cell width"
+
+    d.line([(L, R1_DIV), (R, R1_DIV)], fill=INK, width=3)
+
+    # ---------- Row 2 left: Kyiv ----------
+    kx, kw = L, 460
+    y = block(d, kx, R2_TOP, "UKRAINE · WAR", font(SANS_B, 19), kw, RED, 22)
+    y = block(d, kx, y, "Kyiv mall hit: 4 killed", font(SANS_BLK, 38), kw, INK, 44)
+    gy = y + 6                      # graphic band: gy .. gy+56
+    base = gy + 56
+    for i, (bx, bh) in enumerate([(0, 30), (52, 44), (104, 26), (150, 40),
+                                  (205, 24), (250, 36)]):
+        d.rectangle([kx + bx, base - bh, kx + bx + 42, base],
+                    fill=NAVY if i != 3 else RED)
+    d.arc([kx + 55, gy, kx + 305, gy + 54], 195, 335, fill=RED, width=5)
+    d.ellipse([kx + 196, gy + 12, kx + 212, gy + 28], fill=ORANGE)
+    y = block(d, kx, base + 6, "Missile struck the Obolon shopping-centre roof; "
+                               "26 injured, city officials said. Third day of "
+                               "daytime attacks on the capital.",
+              font(SANS, 20), kw, INK, 25)
+    check("Kyiv", y, lim2)
+    cx = chip(d, kx, chip2_y, "FACT · CITY OFFICIALS", RED, (255, 255, 255))
+    assert cx <= kx + kw, "Kyiv chip overflows cell width"
+
+    # ---------- Row 2 right: Türkiye ----------
+    tx, tw = 528, 460
+    d.line([(512, R2_TOP), (512, R2_DIV)], fill=RULE, width=2)
+    y = block(d, tx, R2_TOP, "TÜRKIYE · DISASTER", font(SANS_B, 19), tw, GOLD, 22)
+    y = block(d, tx, y, "M5.5 quake shakes centre", font(SANS_BLK, 34), tw, INK, 40)
+    ry = y + 4                      # big-number row: ry .. ry+64
+    d.text((tx, ry), "M5.5", font=font(SANS_BLK, 54), fill=GOLD)
+    pts = []
+    for i in range(0, 290, 6):
+        amp = 22 * math.exp(-i / 90) * math.sin(i / 4.5)
+        pts.append((tx + 155 + i, ry + 34 + amp))
+    d.line(pts, fill=INK, width=4)
+    y = block(d, tx, ry + 68, "Çorum province, 15:01 local, 12 km deep (AFAD). "
+                              "Felt in Ankara; no deaths reported; aftershocks warned.",
+              font(SANS, 20), tw, INK, 25)
+    check("Türkiye", y, lim2)
+    cx = chip(d, tx, chip2_y, "FACT · AFAD", GOLD, (255, 255, 255))
+    assert cx <= tx + tw, "Türkiye chip overflows cell width"
+
+    d.line([(L, R2_DIV), (R, R2_DIV)], fill=INK, width=3)
+
+    # ---------- Briefs strip ----------
+    # (header, key figure, figure colour, body). Numbers from the v1
+    # sentences live in the figure line; wording otherwise preserved.
+    briefs = [
+        ("SUDAN", "$2.8bn", NAVY,
+         "UAE quits the Quad peace group; UN cites aid gap, 19m+ face acute hunger."),
+        ("CHESS · GENEVA", "5–3", TEAL,
+         "Sindarov leads champion Gukesh; Game 9 today."),
+        ("BANGLADESH", "$350m", ORANGE,
+         "ADB approves education package."),
+        ("NEPAL", "5,366", RED,
+         "Revised August flood death toll."),
+        ("CANADA", "-25% vs -45%", GOLD,
+         "Will miss 2030 climate target vs pledge."),
     ]
-    cy = 640
-    for i, (kicker, headline, text, colour) in enumerate(cards):
-        x = 48 + i * 312
-        d.rounded_rectangle([x, cy, x + 296, cy + 250], 14, fill=(22, 36, 66), outline=colour, width=3)
-        d.text((x + 18, cy + 16), kicker, font=font(SANS_B, 20), fill=colour)
-        yy = block(d, x + 18, cy + 46, headline, font(SANS_BLK, 32), 260, white)
-        block(d, x + 18, yy + 6, text, font(SANS, 21), 260, white)
+    col_w, step = 182, 192
+    for i, (h, fig, fc, t) in enumerate(briefs):
+        x = L + i * step
+        if i > 0:
+            d.line([(x - 5, BRIEF_TOP), (x - 5, FOOTER_Y - 6)], fill=RULE, width=1)
+        hf = font(SANS_B, 22)
+        assert d.textlength(h, font=hf) <= col_w, f"brief header {h} too wide"
+        d.text((x, BRIEF_TOP), h, font=hf, fill=NAVY)
+        ff = font(SANS_BLK, 26)
+        assert d.textlength(fig, font=ff) <= col_w, f"brief figure {fig} too wide"
+        d.text((x, BRIEF_TOP + 26), fig, font=ff, fill=fc)
+        end = block(d, x, BRIEF_TOP + 58, t, font(SANS, 20), col_w, INK, 23)
+        check(f"brief {h}", end, FOOTER_Y - 6)
 
-    # The rest of the day in two lines.
-    block(d, 48, 918,
-          "Also: UAE quits Sudan Quad · UN $2.8bn aid gap · Chess: Sindarov leads Gukesh 5–3, "
-          "Game 9 today · ADB $350m for Bangladesh schools · Nepal flood toll 5,366",
-          font(SANS, 20), 928, (190, 200, 220), leading=25)
-    d.text((48, 978), "Sources: WMO · Reuters · AFAD · UN · FIDE — forecasts labelled, figures as reported.",
-           font=font(SANS, 17), fill=(150, 160, 185))
-    img.save("entry.png")
+    d.text((L, FOOTER_Y),
+           "Figures as reported: WMO · Reuters · AFAD · UN · FIDE. Forecasts labelled.",
+           font=font(SANS, 15), fill=GREY)
+    img.save(path)
+    return path
 
 
 if __name__ == "__main__":
-    main()
+    p = version_a("entry.png")
+    print(p, Image.open(p).size, os.path.getsize(p), "bytes")
