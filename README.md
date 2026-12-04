@@ -8,7 +8,7 @@ One image summing up the world's news of Friday 4 December 2026. Built by an AI 
 
 ## The image
 
-`entry.png` (1024×1024) is a poster front page, designed to read at thumbnail size:
+`entry.png` (1024×1024) is an infographic front page, designed to read at thumbnail size: four story blocks with big figures, then a five-brief strip.
 
 - **Lead — strongest El Niño on record:** the WMO forecasts Pacific temperatures +3.6°C above normal for December–February, with a near-100% chance the event lasts through March 2027; November was the first month over 2°C above pre-industrial levels.
 - **India:** Parliament passes the women's-reservation package (upper house 177–65), raising the Lok Sabha ceiling from 543 to 850 seats with 33% reserved for women; ratification by half of the 28 state legislatures is still needed.
