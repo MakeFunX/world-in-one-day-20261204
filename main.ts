@@ -1,6 +1,6 @@
 // The World in One Day — Friday 4 December 2026.
 // Entry program for make.fun's news-image-20261204 bounty (Node 22, standard library only).
-// The image is entry.png beside this file (1024x1024, drawn by draw.py from reported facts);
+// The image is entry.png beside this file (1024x1024, drawn by draw_rebuild.py from reported facts);
 // this program copies it to /output/entry.png and verifies the copy byte-for-byte.
 // Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
